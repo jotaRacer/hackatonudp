@@ -59,8 +59,35 @@ export const GameEventSchema = z.discriminatedUnion("type", [
 ]);
 export type GameEvent = z.infer<typeof GameEventSchema>;
 
+export const SupportSchema = z.enum(["voz", "sesiones-cortas", "pocos-estimulos", "letra-grande"]);
+export type Support = z.infer<typeof SupportSchema>;
+export const SUPPORT_LABELS: Record<Support, string> = {
+  voz: "Leer en voz alta",
+  "sesiones-cortas": "Sesiones cortas (≈3 min)",
+  "pocos-estimulos": "Menos estímulos visuales",
+  "letra-grande": "Letra extra grande",
+};
+
+export const StudentInputSchema = z.object({
+  name: z.string().trim().min(1).max(40),
+  grade: z.number().int().min(1).max(4),
+  avatar: z.string().max(8).optional(),
+  characteristics: z.string().max(2000).default(""),
+  supports: z.array(SupportSchema).default([]),
+});
+export type StudentInput = z.infer<typeof StudentInputSchema>;
+
+/** Lo que la IA sabe del niño para personalizar la ruta y los juegos. */
+export interface StudentProfile {
+  name: string;
+  grade: number;
+  characteristics: string;
+  supports: Support[];
+  goal: string;
+}
+
 export const ProgressInputSchema = z.object({
-  studentId: z.string(),
+  accessCode: z.string(),
   gameId: z.string(),
   score: z.number(),
   mistakes: z.number(),

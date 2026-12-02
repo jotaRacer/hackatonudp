@@ -10,4 +10,4 @@
 }
 
 html, body, #root { height: 100%; }
-body { @apply bg-slate-50 text-slate-800 antialiased; }
+body { @apply bg-slate-50 text-slate-800 antialiased font-sans; }

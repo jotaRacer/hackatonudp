@@ -13,11 +13,11 @@ enum Subject {
   MATEMATICAS
 }
 
-enum CourseStatus {
+enum PlanStatus {
   DRAFT       // sin roadmap
   REVIEW      // roadmap generado, el profesor lo revisa
   GENERATING  // generando juegos
-  PUBLISHED   // listo para los alumnos
+  PUBLISHED   // visible para el alumno
   FAILED
 }
 
@@ -28,25 +28,44 @@ enum GameStatus {
   FAILED
 }
 
-model Course {
-  id           String       @id @default(cuid())
-  title        String
+/// Un niño. El profesor lo crea y le entrega su código de acceso.
+model Student {
+  id              String     @id @default(cuid())
+  name            String
+  grade           Int        // 1 a 4 (° básico)
+  avatar          String     @default("🦊")
+  characteristics String     @default("") // texto libre del profesor: intereses, cómo aprende, qué le cuesta
+  supports        String[]   @default([]) // apoyos: voz, sesiones cortas, pocos estímulos, letra grande
+  accessCode      String     @unique
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+  plans           Plan[]
+  progress        Progress[]
+}
+
+/// Ruta de aprendizaje de un alumno en una materia.
+model Plan {
+  id           String     @id @default(cuid())
+  studentId    String
+  student      Student    @relation(fields: [studentId], references: [id], onDelete: Cascade)
   subject      Subject
-  teacherName  String
-  joinCode     String       @unique
-  status       CourseStatus @default(DRAFT)
+  goal         String     @default("") // objetivo específico para este alumno
   documentName String?
+  sourceKind   String?    // pdf | text
+  sourceData   String?    // base64 del PDF o texto extraído (para regenerar)
   roadmap      Json?
-  createdAt    DateTime     @default(now())
-  updatedAt    DateTime     @updatedAt
+  status       PlanStatus @default(DRAFT)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
   games        Game[]
-  students     Student[]
+
+  @@unique([studentId, subject])
 }
 
 model Game {
   id          String     @id @default(cuid())
-  courseId    String
-  course      Course     @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  planId      String
+  plan        Plan       @relation(fields: [planId], references: [id], onDelete: Cascade)
   moduleIndex Int
   lessonIndex Int
   spec        Json
@@ -56,17 +75,7 @@ model Game {
   createdAt   DateTime   @default(now())
   progress    Progress[]
 
-  @@unique([courseId, moduleIndex, lessonIndex])
-}
-
-model Student {
-  id        String     @id @default(cuid())
-  name      String
-  avatar    String?
-  courseId  String
-  course    Course     @relation(fields: [courseId], references: [id], onDelete: Cascade)
-  createdAt DateTime   @default(now())
-  progress  Progress[]
+  @@unique([planId, moduleIndex, lessonIndex])
 }
 
 model Progress {

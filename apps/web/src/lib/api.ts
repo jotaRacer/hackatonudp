@@ -1,58 +1,75 @@
-import type { GameSpec, ProgressInput, Roadmap, Subject } from '@hackaton/shared'
+import type { GameSpec, ProgressInput, Roadmap, StudentInput, Subject, Support } from '@hackaton/shared'
 
-export type CourseStatus = 'DRAFT' | 'REVIEW' | 'GENERATING' | 'PUBLISHED' | 'FAILED'
+export type PlanStatus = 'DRAFT' | 'REVIEW' | 'GENERATING' | 'PUBLISHED' | 'FAILED'
 export type GameStatus = 'PENDING' | 'READY' | 'FALLBACK' | 'FAILED'
 
-export interface CourseSummary { id: string; title: string; subject: Subject; status: CourseStatus; joinCode: string; createdAt: string }
 export interface GameSummary { id: string; moduleIndex: number; lessonIndex: number; status: GameStatus; error?: string | null }
-export interface Course extends CourseSummary { teacherName: string; documentName: string | null; roadmap: Roadmap | null; games: GameSummary[] }
-export interface StudentCourse { id: string; title: string; subject: Subject; roadmap: Roadmap; games: GameSummary[] }
-export interface Game extends GameSummary { courseId: string; spec: GameSpec; html: string | null }
-export interface Student { id: string; name: string; courseId: string }
 export interface Progress { id: string; gameId: string; score: number; mistakes: number; timeMs: number; completedAt: string }
+export interface Student {
+  id: string; name: string; grade: number; avatar: string; characteristics: string; supports: Support[]
+  accessCode: string; createdAt: string
+}
+export interface Plan {
+  id: string; studentId: string; subject: Subject; goal: string; documentName: string | null
+  roadmap: Roadmap | null; status: PlanStatus; games: GameSummary[]
+}
+export interface StudentCard extends Student {
+  plans: { id: string; subject: Subject; status: PlanStatus; totalGames: number; doneGames: number }[]
+  totalGames: number; doneGames: number; lastActivity: string | null
+}
+export interface StudentDetail extends Student { plans: Plan[]; progress: Progress[] }
+export interface Game extends GameSummary { spec: GameSpec; html: string | null }
+export interface StudentHome {
+  student: { id: string; name: string; avatar: string; grade: number; supports: Support[] }
+  plans: { id: string; subject: Subject; roadmap: Roadmap; games: GameSummary[] }[]
+  progress: Progress[]
+}
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`/api${path}`, {
     ...init,
     headers: init?.body instanceof FormData ? init.headers : { 'Content-Type': 'application/json', ...init?.headers },
   })
-  if (!res.ok) throw new Error((await res.json().catch(() => null))?.message ?? `Error ${res.status}`)
+  if (!res.ok) {
+    const msg = (await res.json().catch(() => null))?.message
+    throw new Error(typeof msg === 'string' ? msg : `Error ${res.status}`)
+  }
   return res.json()
 }
+const json = (method: string, body?: unknown): RequestInit => ({ method, body: body === undefined ? undefined : JSON.stringify(body) })
 
 export const api = {
-  listCourses: () => request<CourseSummary[]>('/courses'),
-  createCourse: (body: { title: string; subject: Subject; teacherName: string }) =>
-    request<Course>('/courses', { method: 'POST', body: JSON.stringify(body) }),
-  getCourse: (id: string) => request<Course>(`/courses/${id}`),
-  uploadDocument: (id: string, file: File) => {
-    const form = new FormData()
-    form.append('file', file)
-    return request<Course>(`/courses/${id}/document`, { method: 'POST', body: form })
-  },
-  updateRoadmap: (id: string, roadmap: Roadmap) =>
-    request<Course>(`/courses/${id}/roadmap`, { method: 'PUT', body: JSON.stringify(roadmap) }),
-  publish: (id: string) => request<Course>(`/courses/${id}/publish`, { method: 'POST' }),
-  courseProgress: (id: string) => request<(Student & { progress: Progress[] })[]>(`/courses/${id}/progress`),
+  // Profesor
+  listStudents: () => request<StudentCard[]>('/students'),
+  getStudent: (id: string) => request<StudentDetail>(`/students/${id}`),
+  createStudent: (body: StudentInput) => request<Student>('/students', json('POST', body)),
+  updateStudent: (id: string, body: Partial<StudentInput>) => request<Student>(`/students/${id}`, json('PATCH', body)),
+  regenerateCode: (id: string) => request<Student>(`/students/${id}/regenerate-code`, json('POST')),
+  deleteStudent: (id: string) => request<Student>(`/students/${id}`, json('DELETE')),
 
-  join: (code: string) => request<StudentCourse>(`/join/${code}`),
-  createStudent: (body: { name: string; courseId: string }) =>
-    request<Student>('/students', { method: 'POST', body: JSON.stringify(body) }),
-  studentProgress: (id: string) => request<Progress[]>(`/students/${id}/progress`),
-  getGame: (id: string) => request<Game>(`/games/${id}`),
-  saveProgress: (body: ProgressInput) => request<Progress>('/progress', { method: 'POST', body: JSON.stringify(body) }),
+  createPlan: (studentId: string, subject: Subject, goal: string, file: File) => {
+    const form = new FormData()
+    form.append('subject', subject)
+    form.append('goal', goal)
+    form.append('file', file)
+    return request<Plan>(`/students/${studentId}/plans`, { method: 'POST', body: form })
+  },
+  getPlan: (id: string) => request<Plan & { student: Student }>(`/plans/${id}`),
+  updateRoadmap: (id: string, roadmap: Roadmap) => request<Plan>(`/plans/${id}/roadmap`, json('PUT', roadmap)),
+  regeneratePlan: (id: string) => request<Plan>(`/plans/${id}/regenerate`, json('POST')),
+  publishPlan: (id: string) => request<Plan>(`/plans/${id}/publish`, json('POST')),
+  deletePlan: (id: string) => request<{ id: string }>(`/plans/${id}`, json('DELETE')),
+
+  // Alumno
+  access: (code: string) => request<StudentHome>(`/access/${encodeURIComponent(code)}`),
+  getGame: (code: string, gameId: string) => request<Game>(`/access/${encodeURIComponent(code)}/games/${gameId}`),
+  saveProgress: (body: ProgressInput) => request<Progress>('/access/progress', json('POST', body)),
 }
 
-/** Sesión del alumno: solo comodidad local, la fuente de verdad está en la BD. */
-const KEY = 'aj.student'
-export const session = {
-  get(): { student: Student; joinCode: string } | null {
-    try { return JSON.parse(localStorage.getItem(KEY) ?? 'null') } catch { return null }
-  },
-  set(value: { student: Student; joinCode: string }) {
-    try { localStorage.setItem(KEY, JSON.stringify(value)) } catch { /* modo privado */ }
-  },
-  clear() {
-    try { localStorage.removeItem(KEY) } catch { /* modo privado */ }
-  },
+/** Código del alumno guardado en el navegador: comodidad local, la verdad está en la BD. */
+const KEY = 'aj.code'
+export const studentSession = {
+  get: (): string | null => { try { return localStorage.getItem(KEY) } catch { return null } },
+  set: (code: string) => { try { localStorage.setItem(KEY, code) } catch { /* modo privado */ } },
+  clear: () => { try { localStorage.removeItem(KEY) } catch { /* modo privado */ } },
 }

@@ -3,8 +3,9 @@ import { ServeStaticModule } from '@nestjs/serve-static';
 import { join } from 'path';
 import { PrismaModule } from './prisma/prisma.module';
 import { AiModule } from './ai/ai.module';
-import { CoursesModule } from './courses/courses.module';
-import { ProgressModule } from './progress/progress.module';
+import { StudentsModule } from './students/students.module';
+import { PlansModule } from './plans/plans.module';
+import { AccessModule } from './access/access.module';
 import { HealthController } from './health.controller';
 
 @Module({
@@ -16,8 +17,9 @@ import { HealthController } from './health.controller';
     }),
     PrismaModule,
     AiModule,
-    CoursesModule,
-    ProgressModule,
+    StudentsModule,
+    PlansModule,
+    AccessModule,
   ],
   controllers: [HealthController],
 })

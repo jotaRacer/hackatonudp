@@ -1,7 +1,7 @@
 import { Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
 import Anthropic from '@anthropic-ai/sdk';
 import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
-import { RoadmapSchema, type GameSpec, type Roadmap, type Subject } from '@hackaton/shared';
+import { RoadmapSchema, SUPPORT_LABELS, type GameSpec, type Roadmap, type StudentProfile, type Subject } from '@hackaton/shared';
 import { GAME_SYSTEM, ROADMAP_SYSTEM } from './prompts';
 import { mockRoadmap } from './mock';
 
@@ -19,10 +19,10 @@ export class AiService {
   private readonly model = process.env.ANTHROPIC_MODEL ?? 'claude-opus-5-5';
 
   /** Documento del profesor -> roadmap estructurado (validado con Zod). */
-  async generateRoadmap(doc: SourceDocument, subject: Subject, title: string): Promise<Roadmap> {
+  async generateRoadmap(doc: SourceDocument, subject: Subject, profile: StudentProfile): Promise<Roadmap> {
     if (!this.client) {
       this.logger.warn('Modo demo: sin ANTHROPIC_API_KEY, se usa una ruta de ejemplo');
-      return mockRoadmap(subject, title);
+      return mockRoadmap(subject, profile.name);
     }
     const source: Anthropic.ContentBlockParam =
       doc.kind === 'pdf'
@@ -39,7 +39,7 @@ export class AiService {
           role: 'user',
           content: [
             source,
-            { type: 'text', text: `Asignatura: ${subject}. Unidad: "${title}". Genera la ruta de aprendizaje.` },
+            { type: 'text', text: `Asignatura: ${subject}.\n${describeProfile(profile)}\nGenera la ruta de aprendizaje para este alumno.` },
           ],
         },
       ],
@@ -53,7 +53,7 @@ export class AiService {
   }
 
   /** GameSpec -> documento HTML autocontenido que cumple el contrato postMessage. */
-  async generateGameHtml(spec: GameSpec, concept: string): Promise<string> {
+  async generateGameHtml(spec: GameSpec, concept: string, profile: StudentProfile): Promise<string> {
     // En modo demo el juego queda como FALLBACK y el front usa la plantilla.
     if (!this.client) throw new Error('Modo demo: sin IA, se usa la plantilla');
     const stream = this.client.messages.stream({
@@ -64,7 +64,7 @@ export class AiService {
       messages: [
         {
           role: 'user',
-          content: `Concepto: ${concept}\nEspecificación del juego (JSON):\n${JSON.stringify(spec, null, 2)}`,
+          content: `${describeProfile(profile)}\nConcepto: ${concept}\nEspecificación del juego (JSON):\n${JSON.stringify(spec, null, 2)}`,
         },
       ],
     });
@@ -81,6 +81,20 @@ export class AiService {
     validateGameHtml(html);
     return html;
   }
+}
+
+/** Perfil del alumno en texto, para los prompts. */
+function describeProfile(p: StudentProfile) {
+  return [
+    `<alumno>`,
+    `Nombre: ${p.name} · ${p.grade}° básico`,
+    p.characteristics && `Lo que cuenta su profesor: ${p.characteristics}`,
+    p.supports.length > 0 && `Apoyos que necesita: ${p.supports.map((s) => SUPPORT_LABELS[s]).join(', ')}`,
+    p.goal && `Objetivo de esta ruta: ${p.goal}`,
+    `</alumno>`,
+  ]
+    .filter(Boolean)
+    .join('\n');
 }
 
 /** Validación mínima del contrato antes de guardar el juego. */

@@ -10,11 +10,11 @@ const quiz = (title: string, instructions: string, items: [string, string, strin
 });
 
 /** Ruta de ejemplo para trabajar sin ANTHROPIC_API_KEY. */
-export function mockRoadmap(subject: Subject, title: string): Roadmap {
+export function mockRoadmap(subject: Subject, studentName: string): Roadmap {
   if (subject === 'MATEMATICAS') {
     return {
       subject,
-      summary: `Ruta de ejemplo (modo demo, sin IA) para "${title}".`,
+      summary: `Ruta de ejemplo para ${studentName} (modo demo, sin IA).`,
       modules: [
         {
           title: 'Isla de las Sumas',
@@ -63,7 +63,7 @@ export function mockRoadmap(subject: Subject, title: string): Roadmap {
   }
   return {
     subject,
-    summary: `Ruta de ejemplo (modo demo, sin IA) para "${title}".`,
+    summary: `Ruta de ejemplo para ${studentName} (modo demo, sin IA).`,
     modules: [
       {
         title: 'Isla de las Sílabas',

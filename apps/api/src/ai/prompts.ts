@@ -8,11 +8,18 @@ Reglas:
 - Instrucciones de una sola frase, lenguaje simple y positivo, en español de Chile neutro.
 - Varía los tipos de juego entre lecciones para mantener la novedad.
 - 4 a 8 ítems por juego. Contenido apropiado para la edad, sin temas sensibles.
-- Usa solo el contenido del material; no inventes temas que no estén ahí.`;
+- Usa solo el contenido del material; no inventes temas que no estén ahí.
+- Personaliza para el alumno descrito en <alumno>: usa sus intereses como temática de los juegos
+  (ej. si le gustan los dinosaurios, los problemas hablan de dinosaurios), respeta sus apoyos
+  (si necesita sesiones cortas, juegos de ~120 s y 4 ítems) y prioriza el objetivo del profesor.
+- Los nombres de módulos son lugares de una aventura (ej. "Isla de las Sumas") acordes a sus intereses.`;
 
 export const GAME_SYSTEM = `Eres un desarrollador de juegos educativos en HTML y JavaScript para niños de 7 a 9 años con TDAH.
 Devuelves UN SOLO documento HTML autocontenido (CSS y JS inline, sin librerías ni recursos externos,
 sin fetch, sin localStorage).
+
+Personaliza el juego con los intereses del alumno descrito en <alumno> (personajes, temática, colores)
+y llámalo por su nombre en la bienvenida y la celebración. Respeta sus apoyos.
 
 Diseño para TDAH:
 - Una instrucción a la vez, letra grande (mínimo 24px), botones grandes, colores suaves y alto contraste.

@@ -1,21 +1,31 @@
-import { Link, Route, Routes } from 'react-router-dom'
-import TeacherHome from './teacher/TeacherHome'
-import CourseDetail from './teacher/CourseDetail'
-import StudentJoin from './student/StudentJoin'
-import AdventureMap from './student/AdventureMap'
+import { Link, Navigate, Route, Routes } from 'react-router-dom'
+import Dashboard from './teacher/Dashboard'
+import NewStudentWizard from './teacher/NewStudentWizard'
+import PlanFlow from './teacher/PlanFlow'
+import StudentDetail from './teacher/StudentDetail'
+import StudentLogin from './student/StudentLogin'
+import StudentHome from './student/StudentHome'
 import PlayGame from './student/PlayGame'
 
 function RolePicker() {
   return (
-    <main className="min-h-full grid place-items-center p-6">
-      <div className="text-center space-y-8">
-        <h1 className="text-4xl font-extrabold">Aprende Jugando 🚀</h1>
-        <div className="flex flex-col sm:flex-row gap-4 justify-center">
-          <Link to="/profesor" className="rounded-2xl bg-white shadow p-8 text-2xl font-bold hover:shadow-lg">
-            👩‍🏫 Soy profesor
+    <main className="grid min-h-full place-items-center bg-gradient-to-br from-indigo-50 via-white to-emerald-50 p-6">
+      <div className="space-y-10 text-center">
+        <div className="space-y-3">
+          <span className="mx-auto grid size-16 place-items-center rounded-2xl bg-indigo-600 text-3xl shadow-lg shadow-indigo-200">🚀</span>
+          <h1 className="text-4xl font-extrabold text-slate-900">Aprende Jugando</h1>
+          <p className="text-lg text-slate-500">Rutas de aprendizaje con juegos, hechas a la medida de cada niño.</p>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Link to="/profesor" className="group rounded-3xl border border-slate-200 bg-white p-8 text-left shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
+            <span className="text-4xl">👩‍🏫</span>
+            <p className="mt-3 text-xl font-extrabold">Soy profesor</p>
+            <p className="text-sm text-slate-500">Crea alumnos, sube material y entrega códigos.</p>
           </Link>
-          <Link to="/alumno" className="rounded-2xl bg-brand-500 text-white shadow p-8 text-2xl font-bold hover:bg-brand-600">
-            🎮 Soy alumno
+          <Link to="/alumno" className="group rounded-3xl bg-emerald-500 p-8 text-left text-white shadow-lg shadow-emerald-200 transition hover:-translate-y-1">
+            <span className="text-4xl">🎮</span>
+            <p className="mt-3 text-xl font-extrabold">Soy alumno</p>
+            <p className="text-sm text-emerald-50">Entra con tu código secreto y juega.</p>
           </Link>
         </div>
       </div>
@@ -27,11 +37,15 @@ export default function App() {
   return (
     <Routes>
       <Route path="/" element={<RolePicker />} />
-      <Route path="/profesor" element={<TeacherHome />} />
-      <Route path="/profesor/curso/:id" element={<CourseDetail />} />
-      <Route path="/alumno" element={<StudentJoin />} />
-      <Route path="/alumno/mapa" element={<AdventureMap />} />
+      <Route path="/profesor" element={<Dashboard />} />
+      <Route path="/profesor/alumnos/nuevo" element={<NewStudentWizard />} />
+      <Route path="/profesor/alumnos/:id" element={<StudentDetail />} />
+      <Route path="/profesor/alumnos/:id/materia" element={<NewStudentWizard />} />
+      <Route path="/profesor/rutas/:planId" element={<PlanFlow />} />
+      <Route path="/alumno" element={<StudentLogin />} />
+      <Route path="/alumno/mapa" element={<StudentHome />} />
       <Route path="/alumno/juego/:gameId" element={<PlayGame />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   )
 }
