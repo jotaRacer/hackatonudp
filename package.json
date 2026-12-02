@@ -1,0 +1,15 @@
+{
+  "name": "hackatonudp",
+  "private": true,
+  "packageManager": "pnpm@10.12.1",
+  "scripts": {
+    "dev": "pnpm -r --parallel --filter \"./packages/*\" --filter \"./apps/*\" dev",
+    "build": "pnpm -r build",
+    "start": "pnpm --filter api start:prod",
+    "db:generate": "pnpm --filter api prisma:generate",
+    "db:migrate": "pnpm --filter api prisma:migrate"
+  },
+  "engines": {
+    "node": "22.x"
+  }
+}

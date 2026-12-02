@@ -1,0 +1,84 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Subject {
+  LENGUAJE
+  MATEMATICAS
+}
+
+enum CourseStatus {
+  DRAFT       // sin roadmap
+  REVIEW      // roadmap generado, el profesor lo revisa
+  GENERATING  // generando juegos
+  PUBLISHED   // listo para los alumnos
+  FAILED
+}
+
+enum GameStatus {
+  PENDING
+  READY
+  FALLBACK    // el HTML generado falló; se usa la plantilla
+  FAILED
+}
+
+model Course {
+  id           String       @id @default(cuid())
+  title        String
+  subject      Subject
+  teacherName  String
+  joinCode     String       @unique
+  status       CourseStatus @default(DRAFT)
+  documentName String?
+  roadmap      Json?
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  games        Game[]
+  students     Student[]
+}
+
+model Game {
+  id          String     @id @default(cuid())
+  courseId    String
+  course      Course     @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  moduleIndex Int
+  lessonIndex Int
+  spec        Json
+  html        String?
+  status      GameStatus @default(PENDING)
+  error       String?
+  createdAt   DateTime   @default(now())
+  progress    Progress[]
+
+  @@unique([courseId, moduleIndex, lessonIndex])
+}
+
+model Student {
+  id        String     @id @default(cuid())
+  name      String
+  avatar    String?
+  courseId  String
+  course    Course     @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  createdAt DateTime   @default(now())
+  progress  Progress[]
+}
+
+model Progress {
+  id          String   @id @default(cuid())
+  studentId   String
+  student     Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  gameId      String
+  game        Game     @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  score       Int
+  mistakes    Int
+  timeMs      Int
+  completedAt DateTime @default(now())
+
+  @@index([studentId])
+}
