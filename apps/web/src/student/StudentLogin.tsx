@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useMutation } from '@tanstack/react-query'
-import { api, studentSession } from '../lib/api'
+import { api, DEMO_CODE, studentSession } from '../lib/api'
 
 export default function StudentLogin() {
   const navigate = useNavigate()
@@ -13,8 +13,10 @@ export default function StudentLogin() {
   })
 
   useEffect(() => {
+    // La sesión del demo no se recuerda: así el login siempre deja escribir un código real.
+    if (studentSession.get() === DEMO_CODE) studentSession.clear()
     const c = params.get('codigo') ?? studentSession.get()
-    if (c) enter.mutate(c) // "Ver como alumno" o sesión guardada
+    if (c) enter.mutate(c) // "Ver como alumno" o sesión guardada de un alumno real
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
