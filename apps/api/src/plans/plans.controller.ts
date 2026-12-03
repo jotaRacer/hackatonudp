@@ -1,14 +1,16 @@
-import { Body, Controller, Delete, Get, Param, Post, Put, UploadedFile, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, UseGuards, Delete, Get, Param, Post, Put, UploadedFile, UseInterceptors } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { z } from 'zod';
 import { RoadmapSchema, SubjectSchema, type Roadmap } from '@hackaton/shared';
 import { PlansService } from './plans.service';
 import { ZodPipe } from '../zod.pipe';
+import { TeacherGuard } from '../teacher/teacher.guard';
 
 const CreatePlanSchema = z.object({ subject: SubjectSchema, goal: z.string().max(1000).default('') });
 
 /** Vista del profesor: rutas de aprendizaje por materia. */
 @Controller()
+@UseGuards(TeacherGuard)
 export class PlansController {
   constructor(private readonly plans: PlansService) {}
 

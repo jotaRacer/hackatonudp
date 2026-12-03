@@ -1,0 +1,633 @@
+{
+  "title": "Tomás y los huevos perdidos",
+  "companion": {
+    "name": "Rex",
+    "emoji": "🦖"
+  },
+  "intro": "¡Oh no! Una tormenta sopló los huevos de Rex por toda la isla. Para encontrarlos hay que resolver los acertijos de números que cuidan cada lugar. ¿Me ayudas, Tomás?",
+  "ending": "¡Lo lograste! Rex recuperó todos sus huevos y pronto nacerán sus dinosaurios bebés. ¡Eres un verdadero héroe de los números!",
+  "stages": [
+    {
+      "title": "Valle de los Huevos",
+      "biome": "pradera",
+      "concept": "Sumas hasta 10",
+      "intro": "Llegamos al Valle de los Huevos. Aquí los huevos están escondidos en grupos. Para juntarlos, ¡tenemos que aprender a sumar!",
+      "outro": "¡Encontraste el primer huevo dorado! Rex está feliz. Pero escucho algo en la selva…",
+      "reward": {
+        "emoji": "🥚",
+        "name": "Huevo dorado"
+      },
+      "levels": [
+        {
+          "kind": "lesson",
+          "title": "¿Qué es sumar?",
+          "story": "Rex encontró unos huevos, pero no sabe cuántos tiene en total. ¡Vamos a enseñarle!",
+          "slides": [
+            {
+              "title": "Sumar es juntar",
+              "text": "Cuando juntamos cosas y contamos cuántas hay en total, ¡estamos sumando!",
+              "visual": "🥚🥚 + 🥚 = 🥚🥚🥚"
+            },
+            {
+              "title": "El signo más",
+              "text": "El signo + significa \"juntar\". 2 + 1 se lee \"dos más uno\".",
+              "visual": "2 ➕ 1"
+            },
+            {
+              "title": "El signo igual",
+              "text": "El signo = nos dice cuántos hay en total.",
+              "visual": "2 + 1 = 3"
+            },
+            {
+              "title": "¡Cuenta con los dedos!",
+              "text": "Si te cuesta, muestra los dedos de cada grupo y cuéntalos todos.",
+              "visual": "✋ + ✌️ = 7"
+            }
+          ],
+          "check": {
+            "question": "Rex tiene 🥚🥚🥚 y encuentra 🥚 más. ¿Cuántos tiene?",
+            "options": [
+              "3",
+              "4",
+              "5"
+            ],
+            "answer": "4",
+            "explanation": "3 + 1 = 4. ¡Juntamos los grupos y contamos!"
+          }
+        },
+        {
+          "kind": "practice",
+          "title": "Junta los huevos",
+          "story": "Los huevos están en dos nidos. ¡Ayuda a Rex a contar cuántos hay en total!",
+          "game": {
+            "type": "quiz",
+            "title": "Junta los huevos",
+            "instructions": "Elige cuántos huevos hay en total",
+            "durationSec": 150,
+            "difficulty": "facil",
+            "items": [
+              {
+                "prompt": "🥚🥚 + 🥚🥚 = ?",
+                "answer": "4",
+                "options": [
+                  "3",
+                  "4",
+                  "5"
+                ]
+              },
+              {
+                "prompt": "3 + 2 = ?",
+                "answer": "5",
+                "options": [
+                  "4",
+                  "5",
+                  "6"
+                ]
+              },
+              {
+                "prompt": "5 + 1 = ?",
+                "answer": "6",
+                "options": [
+                  "6",
+                  "7",
+                  "5"
+                ]
+              },
+              {
+                "prompt": "4 + 3 = ?",
+                "answer": "7",
+                "options": [
+                  "6",
+                  "7",
+                  "8"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "kind": "practice",
+          "title": "El puente de piedras",
+          "story": "Para cruzar el río, cada piedra tiene una suma. ¡Pisa la respuesta correcta!",
+          "game": {
+            "type": "quiz",
+            "title": "El puente de piedras",
+            "instructions": "Pisa la piedra con la respuesta",
+            "durationSec": 150,
+            "difficulty": "facil",
+            "items": [
+              {
+                "prompt": "6 + 2 = ?",
+                "answer": "8",
+                "options": [
+                  "7",
+                  "8",
+                  "9"
+                ]
+              },
+              {
+                "prompt": "5 + 5 = ?",
+                "answer": "10",
+                "options": [
+                  "9",
+                  "10",
+                  "11"
+                ]
+              },
+              {
+                "prompt": "7 + 1 = ?",
+                "answer": "8",
+                "options": [
+                  "8",
+                  "6",
+                  "9"
+                ]
+              },
+              {
+                "prompt": "4 + 4 = ?",
+                "answer": "8",
+                "options": [
+                  "7",
+                  "8",
+                  "9"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "kind": "boss",
+          "title": "El guardián del valle",
+          "story": "Un pterodáctilo cuida el huevo dorado. Solo lo entrega a quien resuelva sus sumas. ¡Tú puedes!",
+          "game": {
+            "type": "quiz",
+            "title": "El guardián del valle",
+            "instructions": "Resuelve las sumas del guardián",
+            "durationSec": 150,
+            "difficulty": "media",
+            "items": [
+              {
+                "prompt": "3 + 4 = ?",
+                "answer": "7",
+                "options": [
+                  "6",
+                  "7",
+                  "8"
+                ]
+              },
+              {
+                "prompt": "6 + 3 = ?",
+                "answer": "9",
+                "options": [
+                  "8",
+                  "9",
+                  "10"
+                ]
+              },
+              {
+                "prompt": "2 + 8 = ?",
+                "answer": "10",
+                "options": [
+                  "9",
+                  "10",
+                  "11"
+                ]
+              },
+              {
+                "prompt": "5 + 4 = ?",
+                "answer": "9",
+                "options": [
+                  "9",
+                  "8",
+                  "10"
+                ]
+              },
+              {
+                "prompt": "1 + 6 = ?",
+                "answer": "7",
+                "options": [
+                  "6",
+                  "7",
+                  "8"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Selva de los Saltos",
+      "biome": "bosque",
+      "concept": "Sumas hasta 20",
+      "intro": "En la selva los números son más grandes. Rex conoce un truco: ¡contar saltando como un dinosaurio!",
+      "outro": "¡Segundo huevo recuperado! A lo lejos se ve humo… viene del volcán.",
+      "reward": {
+        "emoji": "🌿",
+        "name": "Hoja saltarina"
+      },
+      "levels": [
+        {
+          "kind": "lesson",
+          "title": "Contar saltando",
+          "story": "Rex tiene que sumar números grandes. ¡Aprendamos su truco secreto!",
+          "slides": [
+            {
+              "title": "Empieza por el grande",
+              "text": "Para sumar, parte desde el número más grande. ¡Es más rápido!",
+              "visual": "3 + 8 → empieza en 8"
+            },
+            {
+              "title": "Salta hacia adelante",
+              "text": "Ahora da tantos saltos como dice el otro número.",
+              "visual": "8 ➡️ 9 ➡️ 10 ➡️ 11"
+            },
+            {
+              "title": "¡Llegaste!",
+              "text": "Donde terminas de saltar, esa es la respuesta.",
+              "visual": "8 + 3 = 11"
+            }
+          ],
+          "check": {
+            "question": "9 + 4 = ? (empieza en 9 y salta 4)",
+            "options": [
+              "12",
+              "13",
+              "14"
+            ],
+            "answer": "13",
+            "explanation": "9 ➡️ 10, 11, 12, 13. ¡Son 13!"
+          }
+        },
+        {
+          "kind": "practice",
+          "title": "Saltos de liana",
+          "story": "Cada liana lleva a otra. ¡Salta contando para no caerte!",
+          "game": {
+            "type": "quiz",
+            "title": "Saltos de liana",
+            "instructions": "Cuenta saltando y elige",
+            "durationSec": 150,
+            "difficulty": "facil",
+            "items": [
+              {
+                "prompt": "8 + 3 = ?",
+                "answer": "11",
+                "options": [
+                  "10",
+                  "11",
+                  "12"
+                ]
+              },
+              {
+                "prompt": "9 + 5 = ?",
+                "answer": "14",
+                "options": [
+                  "13",
+                  "14",
+                  "15"
+                ]
+              },
+              {
+                "prompt": "7 + 6 = ?",
+                "answer": "13",
+                "options": [
+                  "12",
+                  "13",
+                  "14"
+                ]
+              },
+              {
+                "prompt": "10 + 7 = ?",
+                "answer": "17",
+                "options": [
+                  "16",
+                  "17",
+                  "18"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "kind": "practice",
+          "title": "Frutas para Rex",
+          "story": "Rex tiene hambre. Junta las frutas de dos árboles para darle su almuerzo.",
+          "game": {
+            "type": "quiz",
+            "title": "Frutas para Rex",
+            "instructions": "¿Cuántas frutas hay en total?",
+            "durationSec": 150,
+            "difficulty": "facil",
+            "items": [
+              {
+                "prompt": "12 🍌 + 5 🍌 = ?",
+                "answer": "17",
+                "options": [
+                  "16",
+                  "17",
+                  "18"
+                ]
+              },
+              {
+                "prompt": "11 + 8 = ?",
+                "answer": "19",
+                "options": [
+                  "18",
+                  "19",
+                  "20"
+                ]
+              },
+              {
+                "prompt": "14 + 4 = ?",
+                "answer": "18",
+                "options": [
+                  "17",
+                  "18",
+                  "19"
+                ]
+              },
+              {
+                "prompt": "13 + 6 = ?",
+                "answer": "19",
+                "options": [
+                  "19",
+                  "18",
+                  "20"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "kind": "boss",
+          "title": "El mono travieso",
+          "story": "Un mono escondió el huevo en lo alto de un árbol. ¡Gánale su juego de sumas!",
+          "game": {
+            "type": "quiz",
+            "title": "El mono travieso",
+            "instructions": "Gánale al mono",
+            "durationSec": 150,
+            "difficulty": "media",
+            "items": [
+              {
+                "prompt": "9 + 9 = ?",
+                "answer": "18",
+                "options": [
+                  "17",
+                  "18",
+                  "19"
+                ]
+              },
+              {
+                "prompt": "8 + 7 = ?",
+                "answer": "15",
+                "options": [
+                  "14",
+                  "15",
+                  "16"
+                ]
+              },
+              {
+                "prompt": "15 + 4 = ?",
+                "answer": "19",
+                "options": [
+                  "18",
+                  "19",
+                  "20"
+                ]
+              },
+              {
+                "prompt": "6 + 8 = ?",
+                "answer": "14",
+                "options": [
+                  "13",
+                  "14",
+                  "15"
+                ]
+              },
+              {
+                "prompt": "12 + 7 = ?",
+                "answer": "19",
+                "options": [
+                  "19",
+                  "18",
+                  "17"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Volcán de la Reserva",
+      "biome": "volcan",
+      "concept": "Suma con reserva",
+      "intro": "El último huevo está en el volcán. Aquí las sumas son de las grandes… ¡hay que llevar decenas!",
+      "outro": "¡El último huevo está a salvo! El volcán se calmó y Rex baila de alegría.",
+      "reward": {
+        "emoji": "🌋",
+        "name": "Corona de lava"
+      },
+      "levels": [
+        {
+          "kind": "lesson",
+          "title": "Diez unidades, una decena",
+          "story": "En el volcán los números tienen dos cifras. ¡Aprendamos qué pasa cuando juntamos muchas unidades!",
+          "slides": [
+            {
+              "title": "Unidades y decenas",
+              "text": "En el 17 hay 1 decena y 7 unidades.",
+              "visual": "17 = 🟦 + 🔸🔸🔸🔸🔸🔸🔸"
+            },
+            {
+              "title": "10 unidades = 1 decena",
+              "text": "Cuando juntas 10 unidades, se convierten en una decena.",
+              "visual": "🔸×10 ➡️ 🟦"
+            },
+            {
+              "title": "Suma las unidades",
+              "text": "En 17 + 5, primero suma 7 + 5. ¡Da 12!",
+              "visual": "7 + 5 = 12"
+            },
+            {
+              "title": "Lleva la decena",
+              "text": "De 12 escribes el 2 y la decena se suma a las otras decenas: 1 + 1 = 2.",
+              "visual": "17 + 5 = 22"
+            }
+          ],
+          "check": {
+            "question": "18 + 4 = ?",
+            "options": [
+              "21",
+              "22",
+              "23"
+            ],
+            "answer": "22",
+            "explanation": "8 + 4 = 12: escribes 2 y llevas 1. 1 + 1 = 2. ¡22!"
+          }
+        },
+        {
+          "kind": "practice",
+          "title": "Piedras de lava",
+          "story": "Las piedras de lava se juntan de a diez. ¡Ayuda a Rex a llevar las decenas!",
+          "game": {
+            "type": "quiz",
+            "title": "Piedras de lava",
+            "instructions": "Suma llevando la decena",
+            "durationSec": 150,
+            "difficulty": "media",
+            "items": [
+              {
+                "prompt": "16 + 5 = ?",
+                "answer": "21",
+                "options": [
+                  "20",
+                  "21",
+                  "22"
+                ]
+              },
+              {
+                "prompt": "27 + 4 = ?",
+                "answer": "31",
+                "options": [
+                  "30",
+                  "31",
+                  "32"
+                ]
+              },
+              {
+                "prompt": "38 + 3 = ?",
+                "answer": "41",
+                "options": [
+                  "40",
+                  "41",
+                  "42"
+                ]
+              },
+              {
+                "prompt": "19 + 6 = ?",
+                "answer": "25",
+                "options": [
+                  "24",
+                  "25",
+                  "26"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "kind": "practice",
+          "title": "El río de fuego",
+          "story": "Para cruzar el río de fuego hay que resolver sumas más grandes.",
+          "game": {
+            "type": "quiz",
+            "title": "El río de fuego",
+            "instructions": "Elige el resultado",
+            "durationSec": 150,
+            "difficulty": "media",
+            "items": [
+              {
+                "prompt": "25 + 17 = ?",
+                "answer": "42",
+                "options": [
+                  "32",
+                  "42",
+                  "41"
+                ]
+              },
+              {
+                "prompt": "36 + 18 = ?",
+                "answer": "54",
+                "options": [
+                  "44",
+                  "54",
+                  "53"
+                ]
+              },
+              {
+                "prompt": "47 + 25 = ?",
+                "answer": "72",
+                "options": [
+                  "62",
+                  "72",
+                  "71"
+                ]
+              },
+              {
+                "prompt": "18 + 28 = ?",
+                "answer": "46",
+                "options": [
+                  "36",
+                  "46",
+                  "45"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "kind": "boss",
+          "title": "El dragón del volcán",
+          "story": "Un dragón dormilón cuida el último huevo. Si resuelves su desafío, ¡te lo regala!",
+          "game": {
+            "type": "quiz",
+            "title": "El dragón del volcán",
+            "instructions": "Despierta al dragón con sumas",
+            "durationSec": 150,
+            "difficulty": "dificil",
+            "items": [
+              {
+                "prompt": "29 + 3 = ?",
+                "answer": "32",
+                "options": [
+                  "31",
+                  "32",
+                  "33"
+                ]
+              },
+              {
+                "prompt": "45 + 7 = ?",
+                "answer": "52",
+                "options": [
+                  "51",
+                  "52",
+                  "53"
+                ]
+              },
+              {
+                "prompt": "38 + 24 = ?",
+                "answer": "62",
+                "options": [
+                  "52",
+                  "62",
+                  "61"
+                ]
+              },
+              {
+                "prompt": "17 + 15 = ?",
+                "answer": "32",
+                "options": [
+                  "22",
+                  "32",
+                  "31"
+                ]
+              },
+              {
+                "prompt": "56 + 26 = ?",
+                "answer": "82",
+                "options": [
+                  "72",
+                  "82",
+                  "81"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

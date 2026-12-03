@@ -25,8 +25,9 @@ export class AccessController {
           id: true,
           subject: true,
           roadmap: true,
+          adventure: true,
           games: {
-            select: { id: true, moduleIndex: true, lessonIndex: true, status: true },
+            select: { id: true, moduleIndex: true, lessonIndex: true, kind: true, status: true },
             orderBy: [{ moduleIndex: 'asc' }, { lessonIndex: 'asc' }],
           },
         },

@@ -1,10 +1,12 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post } from '@nestjs/common';
+import { Body, Controller, UseGuards, Delete, Get, Param, Patch, Post } from '@nestjs/common';
 import { StudentInputSchema, type StudentInput } from '@hackaton/shared';
 import { StudentsService } from './students.service';
 import { ZodPipe } from '../zod.pipe';
+import { TeacherGuard } from '../teacher/teacher.guard';
 
 /** Vista del profesor: gestión de alumnos. */
 @Controller('students')
+@UseGuards(TeacherGuard)
 export class StudentsController {
   constructor(private readonly students: StudentsService) {}
 

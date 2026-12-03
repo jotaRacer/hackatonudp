@@ -4,6 +4,7 @@ import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
 import { RoadmapSchema, SUPPORT_LABELS, type GameSpec, type Roadmap, type StudentProfile, type Subject } from '@hackaton/shared';
 import { GAME_SYSTEM, ROADMAP_SYSTEM } from './prompts';
 import { mockRoadmap } from './mock';
+import { consumeAiCall } from './usage';
 
 /** Sin key real (o placeholder) la app corre en modo demo. */
 export const AI_ENABLED = /^sk-ant-[A-Za-z0-9_-]{20,}/.test(process.env.ANTHROPIC_API_KEY ?? '');
@@ -24,6 +25,7 @@ export class AiService {
       this.logger.warn('Modo demo: sin ANTHROPIC_API_KEY, se usa una ruta de ejemplo');
       return mockRoadmap(subject, profile.name);
     }
+    consumeAiCall();
     const source: Anthropic.ContentBlockParam =
       doc.kind === 'pdf'
         ? { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: doc.base64 } }
@@ -56,6 +58,7 @@ export class AiService {
   async generateGameHtml(spec: GameSpec, concept: string, profile: StudentProfile): Promise<string> {
     // En modo demo el juego queda como FALLBACK y el front usa la plantilla.
     if (!this.client) throw new Error('Modo demo: sin IA, se usa la plantilla');
+    consumeAiCall(); // si se pasa del tope, el juego queda con la plantilla
     const stream = this.client.messages.stream({
       model: this.model,
       max_tokens: 64000,

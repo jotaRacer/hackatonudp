@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<!--
+  Juego de ejemplo escrito a mano con el MISMO formato que entregará el LLM:
+  un único HTML autocontenido (CSS + JS inline, sin recursos externos) que habla con la app
+  solo por postMessage: game:ready → game:event (correct|wrong) → game:complete {score, mistakes, timeMs}.
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Junta los huevos</title>
+<style>
+  * { box-sizing: border-box; margin: 0; -webkit-user-select: none; user-select: none; }
+  html, body { height: 100%; }
+  body {
+    font-family: "Nunito", ui-rounded, system-ui, sans-serif; color: #1e293b; overflow: hidden;
+    background: linear-gradient(#bae6fd 0%, #d9f99d 58%, #a3e635 100%);
+    display: flex; flex-direction: column; padding: 14px; gap: 10px; touch-action: none;
+  }
+  .top { display: flex; align-items: center; gap: 12px; }
+  .count { font-weight: 900; color: #0369a1; font-size: 18px; white-space: nowrap; }
+  .bar { flex: 1; height: 14px; background: #ffffffaa; border-radius: 99px; overflow: hidden; }
+  .bar > div { height: 100%; width: 0; background: #22c55e; border-radius: 99px; transition: width .5s; }
+  .icon { font: inherit; font-size: 24px; border: 0; background: #fff; border-radius: 14px; padding: 6px 12px; box-shadow: 0 4px 0 #94a3b8; cursor: pointer; }
+
+  .task { background: #fff; border-radius: 26px; padding: 14px 18px; text-align: center; box-shadow: 0 8px 24px #0369a122; }
+  .task .hint { font-size: 15px; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; color: #38bdf8; }
+  .task .eq { font-size: clamp(34px, 8vw, 54px); font-weight: 900; line-height: 1.1; }
+  .eq .done { color: #16a34a; }
+
+  .field { position: relative; flex: 1; min-height: 0; }
+  .nests { position: absolute; inset: 0 0 52% 0; display: flex; justify-content: space-around; align-items: center; gap: 10px; }
+  .nest {
+    position: relative; width: 44%; max-width: 270px; height: 82%; border-radius: 50% 50% 46% 46% / 40% 40% 60% 60%;
+    background: radial-gradient(ellipse at 50% 70%, #a16207 0%, #854d0e 55%, #713f12 100%);
+    box-shadow: inset 0 -10px 0 #00000033, 0 8px 0 #4d2c0a55; display: flex; align-items: flex-start; justify-content: center;
+  }
+  .nest .tag { margin-top: -18px; background: #fff; border-radius: 99px; padding: 2px 14px; font-weight: 900; font-size: 22px; box-shadow: 0 3px 0 #cbd5e1; }
+  .pile { position: absolute; inset: 0 0 52% 0; }
+  .pile .ground { position: absolute; inset: 10% 6%; border-radius: 40px; background: #65a30d55; border: 4px dashed #4d7c0f66; }
+
+  .basket {
+    position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); width: min(92%, 520px); height: 46%;
+    border-radius: 26px 26px 70px 70px; background: repeating-linear-gradient(45deg, #f59e0b 0 14px, #d97706 14px 28px);
+    box-shadow: inset 0 0 0 7px #b45309, 0 10px 0 #92400e; transition: transform .15s;
+    display: flex; flex-wrap: wrap; align-content: flex-start; justify-content: center; gap: 2px; padding: 34px 18px 10px;
+  }
+  .basket.over { transform: translateX(-50%) scale(1.04); box-shadow: inset 0 0 0 7px #b45309, 0 0 0 8px #fde047, 0 10px 0 #92400e; }
+  .basket .badge {
+    position: absolute; top: -26px; left: 50%; transform: translateX(-50%); min-width: 64px; text-align: center;
+    background: #fff; border-radius: 99px; padding: 4px 16px; font-size: 30px; font-weight: 900; box-shadow: 0 4px 0 #b45309;
+  }
+  .basket .slot { font-size: clamp(30px, 6.5vw, 44px); line-height: 1.1; animation: plop .3s; cursor: pointer; }
+  @keyframes plop { 0% { transform: scale(1.6) translateY(-20px); } 100% { transform: none; } }
+
+  .egg {
+    position: absolute; font-size: clamp(40px, 8.5vw, 58px); line-height: 1; cursor: grab; touch-action: none;
+    filter: drop-shadow(0 5px 0 #0002); transition: transform .12s; z-index: 2;
+  }
+  .egg:hover { transform: scale(1.12) rotate(-6deg); }
+  .egg.drag { cursor: grabbing; transform: scale(1.3) rotate(8deg); z-index: 50; transition: none; filter: drop-shadow(0 14px 6px #0004); }
+  .egg.back { transition: left .35s, top .35s; }
+
+  .bottom { display: flex; align-items: flex-end; gap: 10px; }
+  .pal { font-size: 50px; line-height: 1; }
+  .bubble { flex: 1; background: #fff; border-radius: 20px 20px 20px 6px; padding: 12px 16px; font-size: 19px; font-weight: 800; box-shadow: 0 4px 12px #0002; }
+  .ok-btn {
+    font: inherit; font-size: 26px; font-weight: 900; color: #fff; background: #22c55e; border: 0; border-radius: 20px; padding: 14px 22px;
+    box-shadow: 0 7px 0 #15803d; cursor: pointer; display: none;
+  }
+  .ok-btn:active { transform: translateY(5px); box-shadow: 0 2px 0 #15803d; }
+
+  .screen { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 16px; padding: 24px; text-align: center; background: linear-gradient(#e0f2fe, #ecfccb); }
+  .big { font-size: 90px; line-height: 1; }
+  .title { font-size: clamp(30px, 6vw, 44px); font-weight: 900; }
+  .sub { font-size: 21px; color: #475569; max-width: 520px; }
+  .go { font: inherit; font-size: 30px; font-weight: 900; color: #fff; background: #22c55e; border: 0; border-radius: 24px; padding: 18px 46px;
+    box-shadow: 0 8px 0 #15803d; cursor: pointer; animation: pulse 1.4s infinite; }
+  @keyframes pulse { 50% { transform: scale(1.05); } }
+  .fx { position: fixed; font-size: 42px; pointer-events: none; z-index: 90; animation: fly 1s ease-out forwards; }
+  @keyframes fly { to { transform: translateY(-150px) scale(1.5); opacity: 0; } }
+</style>
+</head>
+<body>
+  <div class="screen" id="start">
+    <div class="big">🧺🥚</div>
+    <div class="title">Junta los huevos</div>
+    <div class="sub">🦖 Rex perdió sus huevos. ¡Arrástralos a la canasta y cuenta cuántos hay!</div>
+    <button class="go" id="go">¡Comenzar! ▶</button>
+  </div>
+
+  <div class="top">
+    <span class="count" id="count"></span>
+    <div class="bar"><div id="bar"></div></div>
+    <button class="icon" id="say" aria-label="Escuchar otra vez">🔊</button>
+  </div>
+  <div class="task"><div class="hint" id="hint"></div><div class="eq" id="eq"></div></div>
+  <div class="field" id="field">
+    <div class="nests" id="nests"></div>
+    <div class="pile" id="pile" hidden><div class="ground"></div></div>
+    <div class="basket" id="basket"><span class="badge" id="badge">0</span></div>
+  </div>
+  <div class="bottom">
+    <span class="pal">🦖</span>
+    <div class="bubble" id="bubble"></div>
+    <button class="ok-btn" id="ok">¡Listo! ✓</button>
+  </div>
+
+<script>
+/* ---------- Contenido (el LLM lo escribe directamente en el HTML) ---------- */
+const ROUNDS = [
+  { mode: 'join',   a: 2, b: 3 },              // junta dos nidos: 2 + 3
+  { mode: 'join',   a: 4, b: 3 },              // 4 + 3
+  { mode: 'target', target: 6, pile: 9 },      // pon exactamente 6 en la canasta
+  { mode: 'target', target: 9, pile: 11, a: 5, b: 4 }, // 5 + 4 sin nidos separados
+];
+const NUM = ['cero','uno','dos','tres','cuatro','cinco','seis','siete','ocho','nueve','diez','once','doce'];
+
+/* ---------- Utilidades ---------- */
+const $ = (id) => document.getElementById(id);
+const post = (m) => parent.postMessage(m, '*');
+let lastSaid = '';
+function say(t) { lastSaid = t; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'es-CL'; u.rate = .95; speechSynthesis.speak(u); } catch (e) {} }
+let ac = null;
+function tone(f, d = .2) { try { ac = ac || new AudioContext(); const o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle'; o.frequency.value = f;
+  o.connect(g); g.connect(ac.destination); g.gain.setValueAtTime(.16, ac.currentTime); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + d); o.start(); o.stop(ac.currentTime + d); } catch (e) {} }
+function fx(x, y, e) { const s = document.createElement('span'); s.className = 'fx'; s.textContent = e; s.style.left = (x - 21) + 'px'; s.style.top = (y - 21) + 'px'; document.body.appendChild(s); setTimeout(() => s.remove(), 1000); }
+const bubble = (t) => { $('bubble').textContent = t; };
+
+/* ---------- Estado ---------- */
+let r = 0, inBasket = 0, mistakes = 0, perfectRounds = 0, roundMistake = false, startedAt = 0, busy = false;
+
+/* ---------- Arrastrar (mouse y touch con Pointer Events) ---------- */
+function makeEgg(x, y) {
+  const egg = document.createElement('div');
+  egg.className = 'egg'; egg.textContent = '🥚';
+  egg.style.left = x + 'px'; egg.style.top = y + 'px';
+  egg.dataset.homeX = x; egg.dataset.homeY = y;
+  $('field').appendChild(egg);
+  let dx = 0, dy = 0;
+  egg.addEventListener('pointerdown', (e) => {
+    if (busy) return;
+    egg.setPointerCapture(e.pointerId); egg.classList.add('drag'); egg.classList.remove('back');
+    const rect = egg.getBoundingClientRect(); dx = e.clientX - rect.left; dy = e.clientY - rect.top;
+    tone(520, .08);
+  });
+  egg.addEventListener('pointermove', (e) => {
+    if (!egg.classList.contains('drag')) return;
+    const f = $('field').getBoundingClientRect();
+    egg.style.left = (e.clientX - f.left - dx) + 'px'; egg.style.top = (e.clientY - f.top - dy) + 'px';
+    $('basket').classList.toggle('over', overBasket(e.clientX, e.clientY));
+  });
+  egg.addEventListener('pointerup', (e) => {
+    if (!egg.classList.contains('drag')) return;
+    egg.classList.remove('drag'); $('basket').classList.remove('over');
+    if (overBasket(e.clientX, e.clientY)) { egg.remove(); addToBasket(e.clientX, e.clientY); }
+    else { egg.classList.add('back'); egg.style.left = egg.dataset.homeX + 'px'; egg.style.top = egg.dataset.homeY + 'px'; }
+  });
+  return egg;
+}
+function overBasket(x, y) { const b = $('basket').getBoundingClientRect(); return x > b.left && x < b.right && y > b.top - 20 && y < b.bottom; }
+
+function addToBasket(x, y) {
+  inBasket++;
+  const slot = document.createElement('span'); slot.className = 'slot'; slot.textContent = '🥚';
+  const round = ROUNDS[r];
+  if (round.mode === 'target') slot.onclick = () => { if (busy) return; slot.remove(); inBasket--; updateBadge(); returnToPile(); };
+  $('basket').appendChild(slot);
+  updateBadge(); tone(600 + inBasket * 45, .15); fx(x, y, '✨');
+  say(NUM[inBasket] || String(inBasket));
+  if (round.mode === 'join' && inBasket === round.a + round.b) finishJoin();
+}
+function updateBadge() { $('badge').textContent = inBasket; }
+function returnToPile() {
+  const f = $('field').getBoundingClientRect();
+  const egg = makeEgg(f.width * (.15 + Math.random() * .65), f.height * (.08 + Math.random() * .3));
+  egg.classList.add('back');
+}
+
+/* ---------- Rondas ---------- */
+function clearField() {
+  document.querySelectorAll('.egg').forEach((e) => e.remove());
+  document.querySelectorAll('.slot').forEach((e) => e.remove());
+  $('nests').innerHTML = ''; inBasket = 0; updateBadge(); busy = false; roundMistake = false;
+}
+
+function startRound() {
+  clearField();
+  const round = ROUNDS[r];
+  $('count').textContent = (r + 1) + ' de ' + ROUNDS.length;
+  $('bar').style.width = (r / ROUNDS.length * 100) + '%';
+  $('ok').style.display = round.mode === 'target' ? 'block' : 'none';
+  const f = $('field').getBoundingClientRect();
+
+  if (round.mode === 'join') {
+    $('pile').hidden = true;
+    $('hint').textContent = 'Arrastra todos los huevos a la canasta';
+    $('eq').innerHTML = round.a + ' + ' + round.b + ' = <span>?</span>';
+    [round.a, round.b].forEach((n, k) => {
+      const nest = document.createElement('div'); nest.className = 'nest';
+      nest.innerHTML = '<span class="tag">' + n + '</span>'; $('nests').appendChild(nest);
+    });
+    requestAnimationFrame(() => {
+      [...$('nests').children].forEach((nest, k) => {
+        const n = k === 0 ? round.a : round.b;
+        const nr = nest.getBoundingClientRect();
+        for (let i = 0; i < n; i++) {
+          const col = i % 3, row = Math.floor(i / 3);
+          makeEgg(nr.left - f.left + nr.width * (.14 + col * .26), nr.top - f.top + nr.height * (.22 + row * .36));
+        }
+      });
+    });
+    const msg = 'Junta los huevos de los dos nidos. ' + NUM[round.a] + ' más ' + NUM[round.b] + '.';
+    bubble('¡Arrastra los huevos de los dos nidos a la canasta! 🧺'); say(msg);
+  } else {
+    $('pile').hidden = false;
+    $('hint').textContent = 'Pon exactamente esta cantidad y toca ¡Listo!';
+    $('eq').textContent = round.a ? round.a + ' + ' + round.b + ' = ' + round.target + ' 🥚' : 'Rex necesita ' + round.target + ' 🥚';
+    for (let i = 0; i < round.pile; i++) {
+      const col = i % 6, row = Math.floor(i / 6);
+      makeEgg(f.width * (.1 + col * .14), f.height * (.06 + row * .2));
+    }
+    const msg = round.a ? 'Pon ' + NUM[round.a] + ' más ' + NUM[round.b] + ' huevos en la canasta.' : 'Rex necesita ' + NUM[round.target] + ' huevos. Ponlos en la canasta.';
+    bubble('Si te pasas, toca un huevo de la canasta para sacarlo.'); say(msg);
+  }
+}
+
+function finishJoin() {
+  const round = ROUNDS[r]; busy = true;
+  $('eq').innerHTML = round.a + ' + ' + round.b + ' = <span class="done">' + (round.a + round.b) + '</span>';
+  post({ type: 'game:event', name: 'correct' }); perfectRounds++;
+  const t = '¡Muy bien! ' + NUM[round.a] + ' más ' + NUM[round.b] + ' es ' + NUM[round.a + round.b] + '.';
+  bubble('🎉 ' + round.a + ' + ' + round.b + ' = ' + (round.a + round.b) + '. ¡Sumar es juntar!'); say(t);
+  [659, 784, 1047].forEach((fq, k) => setTimeout(() => tone(fq, .25), k * 120));
+  setTimeout(nextRound, 2600);
+}
+
+$('ok').onclick = () => {
+  const round = ROUNDS[r]; if (busy) return;
+  if (inBasket === round.target) {
+    busy = true; post({ type: 'game:event', name: 'correct' }); if (!roundMistake) perfectRounds++;
+    $('eq').innerHTML = '<span class="done">¡' + round.target + ' huevos! ✓</span>';
+    bubble('🎉 ¡Exacto! Pusiste ' + round.target + ' huevos.'); say('¡Exacto! ' + NUM[round.target] + ' huevos.');
+    const b = $('ok').getBoundingClientRect(); fx(b.left + b.width / 2, b.top, '⭐');
+    [659, 784, 1047].forEach((fq, k) => setTimeout(() => tone(fq, .25), k * 120));
+    setTimeout(nextRound, 2200);
+  } else {
+    mistakes++; roundMistake = true; post({ type: 'game:event', name: 'wrong' }); tone(220, .3);
+    const diff = round.target - inBasket;
+    const n = Math.abs(diff);
+    const t = diff > 0
+      ? 'Tienes ' + inBasket + '. Te ' + (n === 1 ? 'falta 1' : 'faltan ' + n) + '. ¡Tú puedes!'
+      : 'Tienes ' + inBasket + '. Te ' + (n === 1 ? 'sobra 1' : 'sobran ' + n) + '. Toca un huevo para sacarlo.';
+    bubble('🤔 ' + t); say(t);
+  }
+};
+
+function nextRound() { r++; if (r < ROUNDS.length) startRound(); else finish(); }
+
+function finish() {
+  $('bar').style.width = '100%';
+  const score = Math.round(perfectRounds / ROUNDS.length * 100);
+  const stars = score >= 80 ? 3 : score >= 50 ? 2 : 1;
+  const s = document.createElement('div'); s.className = 'screen';
+  s.innerHTML = '<div class="big"></div><div class="title">¡Rex tiene sus huevos!</div><div class="sub">🦖 ¡Gracias! Juntaste todos los huevos.</div>';
+  s.firstChild.textContent = '⭐'.repeat(stars);
+  document.body.appendChild(s);
+  [523, 659, 784, 1047].forEach((fq, k) => setTimeout(() => tone(fq, .3), k * 130));
+  say('¡Lo lograste! Rex tiene todos sus huevos.');
+  post({ type: 'game:complete', score, mistakes, timeMs: Date.now() - startedAt });
+}
+
+$('say').onclick = () => say(lastSaid);
+$('go').onclick = () => { $('start').remove(); startedAt = Date.now(); tone(660); startRound(); };
+post({ type: 'game:ready' });
+</script>
+</body>
+</html>

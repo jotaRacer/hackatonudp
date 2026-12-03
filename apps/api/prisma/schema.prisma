@@ -53,7 +53,8 @@ model Plan {
   documentName String?
   sourceKind   String?    // pdf | text
   sourceData   String?    // base64 del PDF o texto extraído (para regenerar)
-  roadmap      Json?
+  roadmap      Json?      // formato anterior (módulos/lecciones); se reemplaza por adventure
+  adventure    Json?      // formato aventura: etapas → niveles (lesson | practice | boss)
   status       PlanStatus @default(DRAFT)
   createdAt    DateTime   @default(now())
   updatedAt    DateTime   @updatedAt
@@ -62,12 +63,15 @@ model Plan {
   @@unique([studentId, subject])
 }
 
+/// Un nivel de la ruta. En formato aventura: moduleIndex = etapa, lessonIndex = nivel.
+/// Las lecciones también son filas (html = null) para registrar su progreso igual que un juego.
 model Game {
   id          String     @id @default(cuid())
   planId      String
   plan        Plan       @relation(fields: [planId], references: [id], onDelete: Cascade)
   moduleIndex Int
   lessonIndex Int
+  kind        String     @default("practice") // lesson | practice | boss
   spec        Json
   html        String?
   status      GameStatus @default(PENDING)

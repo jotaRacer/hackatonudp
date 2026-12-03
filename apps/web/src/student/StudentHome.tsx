@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
-import { useQuery } from '@tanstack/react-query'
-import { api, studentSession, type StudentHome as THome } from '../lib/api'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { api, DEMO_CODE, studentSession, type StudentHome as THome } from '../lib/api'
+import { StudentAdventure } from './StudentAdventure'
 import { SUBJECTS } from '../lib/labels'
 
 const MODULE_ICONS = ['🏝️', '🌲', '🏔️', '🌋', '🏰', '🌊']
@@ -9,8 +10,10 @@ const MODULE_ICONS = ['🏝️', '🌲', '🏔️', '🌋', '🏰', '🌊']
 export default function StudentHome() {
   const code = studentSession.get()
   const navigate = useNavigate()
-  const home = useQuery({ queryKey: ['home', code], queryFn: () => api.access(code!), enabled: !!code })
+  const home = useQuery({ queryKey: ['home', code], queryFn: () => api.access(code!), enabled: !!code, staleTime: 30_000 })
   const [tab, setTab] = useState(0)
+  const [version, setVersion] = useState(0)
+  const qc = useQueryClient()
   if (!code) return <Navigate to="/alumno" replace />
   if (home.error) { studentSession.clear(); return <Navigate to="/alumno" replace /> }
   if (!home.data) return <p className="p-8 text-2xl">Cargando tu mapa… 🗺️</p>
@@ -20,6 +23,35 @@ export default function StudentHome() {
   const best = (gid: string) => Math.max(0, ...progress.filter((p) => p.gameId === gid).map((p) => p.score))
   const stars = plans.flatMap((p) => p.games).reduce((n, g) => n + (done.has(g.id) ? (best(g.id) >= 80 ? 3 : best(g.id) >= 50 ? 2 : 1) : 0), 0)
   const plan = plans[Math.min(tab, plans.length - 1)]
+  const logout = () => { studentSession.clear(); navigate('/alumno') }
+
+  // Formato aventura (nuevo): mapa por etapas y niveles
+  if (plan?.adventure) {
+    const tabs = plans.length > 1 && (
+      <div className="mx-auto mb-4 flex max-w-md gap-2 px-4">
+        {plans.map((p, i) => (
+          <button key={p.id} onClick={() => setTab(i)}
+            className={`flex-1 rounded-2xl py-2.5 text-lg font-extrabold transition ${i === tab ? 'bg-white shadow-lg' : 'bg-white/40 text-slate-500'}`}>
+            {SUBJECTS[p.subject].icon} {SUBJECTS[p.subject].label}
+          </button>
+        ))}
+      </div>
+    )
+    const isDemo = code === DEMO_CODE
+    return (
+      <StudentAdventure key={`${plan.id}-${version}`} code={code} adventure={plan.adventure} games={plan.games}
+        progress={progress} student={student} topSlot={tabs}
+        headerRight={
+          <>
+            {isDemo && (
+              <button title="Reiniciar demo" className="rounded-2xl bg-white/90 px-3 py-2 text-sm font-bold text-slate-500 shadow"
+                onClick={async () => { await api.demoReset(); await qc.invalidateQueries({ queryKey: ['home', code] }); setVersion((v) => v + 1) }}>↺</button>
+            )}
+            <button onClick={logout} title="Salir" className="rounded-2xl bg-white/90 px-3 py-2 text-sm font-bold text-slate-500 shadow">Salir</button>
+          </>
+        } />
+    )
+  }
 
   return (
     <main className="min-h-full bg-gradient-to-b from-sky-200 via-sky-100 to-emerald-100 pb-16">
@@ -30,7 +62,7 @@ export default function StudentHome() {
         </div>
         <div className="flex items-center gap-3">
           <span className="rounded-2xl bg-white px-4 py-2 text-xl font-extrabold shadow">⭐ {stars}</span>
-          <button onClick={() => { studentSession.clear(); navigate('/alumno') }} className="text-sm font-semibold text-slate-500">Salir</button>
+          <button onClick={logout} className="text-sm font-semibold text-slate-500">Salir</button>
         </div>
       </header>
 
@@ -48,15 +80,16 @@ export default function StudentHome() {
               ))}
             </div>
           )}
-          <PlanMap plan={plan} done={done} best={best} />
+          {plan.roadmap && <PlanMap plan={{ ...plan, roadmap: plan.roadmap }} done={done} best={best} />}
         </>
       )}
     </main>
   )
 }
 
+/** Mapa del formato anterior (roadmap de módulos/lecciones), para rutas creadas antes de la aventura. */
 function PlanMap({ plan, done, best }: {
-  plan: THome['plans'][number]
+  plan: THome['plans'][number] & { roadmap: NonNullable<THome['plans'][number]['roadmap']> }
   done: Set<string>
   best: (gid: string) => number
 }) {

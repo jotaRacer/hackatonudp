@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
+import { teacherSession } from '../lib/api'
 
 export function TeacherLayout({ children, title, back, actions }: { children: ReactNode; title?: ReactNode; back?: { to: string; label: string }; actions?: ReactNode }) {
   return (
@@ -11,7 +12,11 @@ export function TeacherLayout({ children, title, back, actions }: { children: Re
             Aprende Jugando
             <span className="ml-1 rounded-md bg-slate-100 px-2 py-0.5 text-xs font-bold text-slate-500">Profesor</span>
           </Link>
-          <Link to="/" className="text-sm font-semibold text-slate-500 hover:text-slate-800">Cambiar a vista alumno</Link>
+          <div className="flex items-center gap-4 text-sm font-semibold text-slate-500">
+            <Link to="/profesor/laboratorio" className="hover:text-slate-800">🧪 Laboratorio</Link>
+            <Link to="/" className="hover:text-slate-800">Inicio</Link>
+            <button onClick={() => teacherSession.clear()} className="hover:text-slate-800">🔒 Cerrar sesión</button>
+          </div>
         </div>
       </nav>
       <main className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6 print:p-0">

@@ -6,6 +6,9 @@ import { AiModule } from './ai/ai.module';
 import { StudentsModule } from './students/students.module';
 import { PlansModule } from './plans/plans.module';
 import { AccessModule } from './access/access.module';
+import { TeacherModule } from './teacher/teacher.module';
+import { GameLibraryModule } from './game-library/game-library.module';
+import { DemoModule } from './demo/demo.module';
 import { HealthController } from './health.controller';
 
 @Module({
@@ -20,6 +23,9 @@ import { HealthController } from './health.controller';
     StudentsModule,
     PlansModule,
     AccessModule,
+    TeacherModule,
+    GameLibraryModule,
+    DemoModule,
   ],
   controllers: [HealthController],
 })

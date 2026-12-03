@@ -1,9 +1,9 @@
-import type { GameSpec, ProgressInput, Roadmap, StudentInput, Subject, Support } from '@hackaton/shared'
+import type { Adventure, GameSpec, ProgressInput, Roadmap, StudentInput, Subject, Support } from '@hackaton/shared'
 
 export type PlanStatus = 'DRAFT' | 'REVIEW' | 'GENERATING' | 'PUBLISHED' | 'FAILED'
 export type GameStatus = 'PENDING' | 'READY' | 'FALLBACK' | 'FAILED'
 
-export interface GameSummary { id: string; moduleIndex: number; lessonIndex: number; status: GameStatus; error?: string | null }
+export interface GameSummary { id: string; moduleIndex: number; lessonIndex: number; kind?: 'lesson' | 'practice' | 'boss'; status: GameStatus; error?: string | null }
 export interface Progress { id: string; gameId: string; score: number; mistakes: number; timeMs: number; completedAt: string }
 export interface Student {
   id: string; name: string; grade: number; avatar: string; characteristics: string; supports: Support[]
@@ -21,15 +21,27 @@ export interface StudentDetail extends Student { plans: Plan[]; progress: Progre
 export interface Game extends GameSummary { spec: GameSpec; html: string | null }
 export interface StudentHome {
   student: { id: string; name: string; avatar: string; grade: number; supports: Support[] }
-  plans: { id: string; subject: Subject; roadmap: Roadmap; games: GameSummary[] }[]
+  plans: { id: string; subject: Subject; roadmap: Roadmap | null; adventure: Adventure | null; games: GameSummary[] }[]
   progress: Progress[]
 }
 
+/** PIN del profesor guardado en este navegador; se envía en cada llamada de la vista profesor. */
+const PIN_KEY = 'aj.pin'
+export const teacherSession = {
+  get: (): string | null => { try { return localStorage.getItem(PIN_KEY) } catch { return null } },
+  set: (pin: string) => { try { localStorage.setItem(PIN_KEY, pin) } catch { /* modo privado */ } },
+  clear: () => {
+    try { localStorage.removeItem(PIN_KEY) } catch { /* modo privado */ }
+    window.dispatchEvent(new Event('teacher:logout'))
+  },
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`/api${path}`, {
-    ...init,
-    headers: init?.body instanceof FormData ? init.headers : { 'Content-Type': 'application/json', ...init?.headers },
-  })
+  const pin = teacherSession.get()
+  const headers: Record<string, string> = init?.body instanceof FormData ? {} : { 'Content-Type': 'application/json' }
+  if (pin) headers['x-teacher-pin'] = pin
+  const res = await fetch(`/api${path}`, { ...init, headers })
+  if (res.status === 401 && pin && !path.startsWith('/teacher/login')) teacherSession.clear()
   if (!res.ok) {
     const msg = (await res.json().catch(() => null))?.message
     throw new Error(typeof msg === 'string' ? msg : `Error ${res.status}`)
@@ -40,6 +52,7 @@ const json = (method: string, body?: unknown): RequestInit => ({ method, body: b
 
 export const api = {
   // Profesor
+  teacherLogin: (pin: string) => request<{ ok: true }>('/teacher/login', json('POST', { pin })),
   listStudents: () => request<StudentCard[]>('/students'),
   getStudent: (id: string) => request<StudentDetail>(`/students/${id}`),
   createStudent: (body: StudentInput) => request<Student>('/students', json('POST', body)),
@@ -60,6 +73,13 @@ export const api = {
   publishPlan: (id: string) => request<Plan>(`/plans/${id}/publish`, json('POST')),
   deletePlan: (id: string) => request<{ id: string }>(`/plans/${id}`, json('DELETE')),
 
+  // Biblioteca de juegos de ejemplo (archivos HTML servidos por el backend)
+  gameLibrary: () => request<{ slug: string }[]>('/game-library'),
+  libraryGame: (slug: string) => request<{ slug: string; html: string }>(`/game-library/${slug}`),
+
+  // Demo: crea o reinicia el alumno de demostración (código DINO23)
+  demoReset: () => request<{ accessCode: string }>('/demo/reset', json('POST')),
+
   // Alumno
   access: (code: string) => request<StudentHome>(`/access/${encodeURIComponent(code)}`),
   getGame: (code: string, gameId: string) => request<Game>(`/access/${encodeURIComponent(code)}/games/${gameId}`),
@@ -68,6 +88,8 @@ export const api = {
 
 /** Código del alumno guardado en el navegador: comodidad local, la verdad está en la BD. */
 const KEY = 'aj.code'
+export const DEMO_CODE = 'DINO23'
+
 export const studentSession = {
   get: (): string | null => { try { return localStorage.getItem(KEY) } catch { return null } },
   set: (code: string) => { try { localStorage.setItem(KEY, code) } catch { /* modo privado */ } },
