@@ -8,6 +8,7 @@ import { AccessCode, Badge, Button, Card, ProgressBar } from '../ui'
 import { TeacherLayout } from './TeacherLayout'
 import { StudentForm } from './StudentForm'
 import { RoadmapEditor } from './RoadmapEditor'
+import { AdventureEditor } from './AdventureEditor'
 
 type Tab = 'rutas' | 'progreso' | 'ajustes'
 
@@ -84,7 +85,7 @@ function PlansTab({ s }: { s: TStudent }) {
                 </Button>
               </div>
             </div>
-            {p.roadmap && <RoadmapEditor roadmap={p.roadmap} games={p.games} />}
+            {p.adventure ? <AdventureEditor adventure={p.adventure} games={p.games} /> : p.roadmap && <RoadmapEditor roadmap={p.roadmap} games={p.games} />}
           </Card>
         )
       })}
@@ -101,7 +102,7 @@ function PlansTab({ s }: { s: TStudent }) {
 }
 
 function ProgressTab({ s }: { s: TStudent }) {
-  const published = s.plans.filter((p) => p.roadmap && p.games.length)
+  const published = s.plans.filter((p) => (p.adventure || p.roadmap) && p.games.length)
   if (!s.progress.length) {
     return <Card className="p-10 text-center text-slate-500">Todavía no juega. Cuando entre con el código <b>{s.accessCode}</b> verás aquí su avance.</Card>
   }
@@ -109,16 +110,14 @@ function ProgressTab({ s }: { s: TStudent }) {
   const alerts: string[] = []
 
   const rows = published.flatMap((plan) =>
-    plan.roadmap!.modules.flatMap((m, mi) =>
-      m.lessons.map((l, li) => {
-        const g = plan.games.find((x) => x.moduleIndex === mi && x.lessonIndex === li)
-        const tries = s.progress.filter((p) => p.gameId === g?.id)
-        const best = tries.length ? Math.max(...tries.map((t) => t.score)) : null
-        const mistakes = tries.length ? Math.round(tries.reduce((a, t) => a + t.mistakes, 0) / tries.length) : 0
-        if (tries.length && (best! < 50 || mistakes >= 3)) alerts.push(`${l.concept} (${SUBJECTS[plan.subject].label})`)
-        return { key: `${plan.id}-${mi}-${li}`, subject: plan.subject, concept: l.concept, tries: tries.length, best, mistakes }
-      }),
-    ),
+    levelsOf(plan).map(({ mi, li, concept }) => {
+      const g = plan.games.find((x) => x.moduleIndex === mi && x.lessonIndex === li)
+      const tries = s.progress.filter((p) => p.gameId === g?.id)
+      const best = tries.length ? Math.max(...tries.map((t) => t.score)) : null
+      const mistakes = tries.length ? Math.round(tries.reduce((a, t) => a + t.mistakes, 0) / tries.length) : 0
+      if (tries.length && (best! < 50 || mistakes >= 3)) alerts.push(`${concept} (${SUBJECTS[plan.subject].label})`)
+      return { key: `${plan.id}-${mi}-${li}`, subject: plan.subject, concept, tries: tries.length, best, mistakes }
+    }),
   )
   const done = rows.filter((r) => r.tries).length
 
@@ -201,4 +200,13 @@ function SettingsTab({ s }: { s: TStudent }) {
       </Card>
     </div>
   )
+}
+
+/** Niveles de una ruta (formato aventura o el anterior) con el nombre que ve el profesor. */
+function levelsOf(plan: TStudent['plans'][number]) {
+  if (plan.adventure) {
+    return plan.adventure.stages.flatMap((st, mi) =>
+      st.levels.map((lv, li) => ({ mi, li, concept: `${st.title} · ${lv.title}` })))
+  }
+  return (plan.roadmap?.modules ?? []).flatMap((m, mi) => m.lessons.map((l, li) => ({ mi, li, concept: l.concept })))
 }

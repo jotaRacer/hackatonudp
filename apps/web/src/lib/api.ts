@@ -11,7 +11,7 @@ export interface Student {
 }
 export interface Plan {
   id: string; studentId: string; subject: Subject; goal: string; documentName: string | null
-  roadmap: Roadmap | null; status: PlanStatus; games: GameSummary[]
+  roadmap: Roadmap | null; adventure: Adventure | null; status: PlanStatus; games: GameSummary[]
 }
 export interface StudentCard extends Student {
   plans: { id: string; subject: Subject; status: PlanStatus; totalGames: number; doneGames: number }[]
@@ -68,7 +68,7 @@ export const api = {
     return request<Plan>(`/students/${studentId}/plans`, { method: 'POST', body: form })
   },
   getPlan: (id: string) => request<Plan & { student: Student }>(`/plans/${id}`),
-  updateRoadmap: (id: string, roadmap: Roadmap) => request<Plan>(`/plans/${id}/roadmap`, json('PUT', roadmap)),
+  updateAdventure: (id: string, adventure: Adventure) => request<Plan>(`/plans/${id}/adventure`, json('PUT', adventure)),
   regeneratePlan: (id: string) => request<Plan>(`/plans/${id}/regenerate`, json('POST')),
   publishPlan: (id: string) => request<Plan>(`/plans/${id}/publish`, json('POST')),
   deletePlan: (id: string) => request<{ id: string }>(`/plans/${id}`, json('DELETE')),

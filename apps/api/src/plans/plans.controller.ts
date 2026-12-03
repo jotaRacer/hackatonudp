@@ -1,7 +1,7 @@
 import { Body, Controller, UseGuards, Delete, Get, Param, Post, Put, UploadedFile, UseInterceptors } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { z } from 'zod';
-import { RoadmapSchema, SubjectSchema, type Roadmap } from '@hackaton/shared';
+import { AdventureSchema, SubjectSchema, type Adventure } from '@hackaton/shared';
 import { PlansService } from './plans.service';
 import { ZodPipe } from '../zod.pipe';
 import { TeacherGuard } from '../teacher/teacher.guard';
@@ -29,9 +29,9 @@ export class PlansController {
     return this.plans.get(id);
   }
 
-  @Put('plans/:id/roadmap')
-  updateRoadmap(@Param('id') id: string, @Body(new ZodPipe(RoadmapSchema)) roadmap: Roadmap) {
-    return this.plans.updateRoadmap(id, roadmap);
+  @Put('plans/:id/adventure')
+  updateAdventure(@Param('id') id: string, @Body(new ZodPipe(AdventureSchema)) adventure: Adventure) {
+    return this.plans.updateAdventure(id, adventure);
   }
 
   @Post('plans/:id/regenerate')

@@ -147,16 +147,23 @@ function makeEgg(x, y) {
   });
   egg.addEventListener('pointermove', (e) => {
     if (!egg.classList.contains('drag')) return;
-    const f = $('field').getBoundingClientRect();
-    egg.style.left = (e.clientX - f.left - dx) + 'px'; egg.style.top = (e.clientY - f.top - dy) + 'px';
+    const f = $('field').getBoundingClientRect(), r = egg.getBoundingClientRect();
+    // Nunca fuera del área visible del juego
+    const x = Math.min(Math.max(e.clientX - f.left - dx, 0), f.width - r.width);
+    const y = Math.min(Math.max(e.clientY - f.top - dy, -f.top), f.height - r.height);
+    egg.style.left = x + 'px'; egg.style.top = y + 'px';
     $('basket').classList.toggle('over', overBasket(e.clientX, e.clientY));
   });
+  const goHome = () => { egg.classList.remove('drag'); egg.classList.add('back'); egg.style.left = egg.dataset.homeX + 'px'; egg.style.top = egg.dataset.homeY + 'px'; };
   egg.addEventListener('pointerup', (e) => {
     if (!egg.classList.contains('drag')) return;
     egg.classList.remove('drag'); $('basket').classList.remove('over');
     if (overBasket(e.clientX, e.clientY)) { egg.remove(); addToBasket(e.clientX, e.clientY); }
-    else { egg.classList.add('back'); egg.style.left = egg.dataset.homeX + 'px'; egg.style.top = egg.dataset.homeY + 'px'; }
+    else goHome();
   });
+  // Si el arrastre se interrumpe (el dedo sale de la pantalla, cambia la ventana), el huevo vuelve a su lugar
+  egg.addEventListener('pointercancel', () => { $('basket').classList.remove('over'); goHome(); });
+  egg.addEventListener('lostpointercapture', () => { if (egg.isConnected && egg.classList.contains('drag')) { $('basket').classList.remove('over'); goHome(); } });
   return egg;
 }
 function overBasket(x, y) { const b = $('basket').getBoundingClientRect(); return x > b.left && x < b.right && y > b.top - 20 && y < b.bottom; }

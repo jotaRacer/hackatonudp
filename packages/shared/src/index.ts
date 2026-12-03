@@ -76,3 +76,4 @@ export const ProgressInputSchema = z.object({
 });
 export type ProgressInput = z.infer<typeof ProgressInputSchema>;
 export * from "./adventure";
+export * from "./review";
