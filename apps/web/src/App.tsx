@@ -1,5 +1,4 @@
 import { Link, Navigate, Route, Routes } from 'react-router-dom'
-import TeacherGate from './teacher/TeacherGate'
 import Dashboard from './teacher/Dashboard'
 import NewStudentWizard from './teacher/NewStudentWizard'
 import PlanFlow from './teacher/PlanFlow'
@@ -40,14 +39,12 @@ export default function App() {
   return (
     <Routes>
       <Route path="/" element={<RolePicker />} />
-      <Route element={<TeacherGate />}>
-        <Route path="/profesor" element={<Dashboard />} />
-        <Route path="/profesor/alumnos/nuevo" element={<NewStudentWizard />} />
-        <Route path="/profesor/alumnos/:id" element={<StudentDetail />} />
-        <Route path="/profesor/alumnos/:id/materia" element={<NewStudentWizard />} />
-        <Route path="/profesor/rutas/:planId" element={<PlanFlow />} />
-        <Route path="/profesor/laboratorio" element={<GameLab />} />
-      </Route>
+      <Route path="/profesor" element={<Dashboard />} />
+      <Route path="/profesor/alumnos/nuevo" element={<NewStudentWizard />} />
+      <Route path="/profesor/alumnos/:id" element={<StudentDetail />} />
+      <Route path="/profesor/alumnos/:id/materia" element={<NewStudentWizard />} />
+      <Route path="/profesor/rutas/:planId" element={<PlanFlow />} />
+      <Route path="/profesor/laboratorio" element={<GameLab />} />
       <Route path="/alumno" element={<StudentLogin />} />
       <Route path="/alumno/mapa" element={<StudentHome />} />
       <Route path="/alumno/juego/:gameId" element={<PlayGame />} />

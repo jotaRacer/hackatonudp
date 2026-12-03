@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Barrier Breakers · One page</title>
+<style>
+  @page { size: A4; margin: 9mm 11mm; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body {
+    margin: 0; color: #1e293b; background: #f1f5f9;
+    font: 8.5pt/1.32 "Helvetica Neue", Helvetica, Arial, sans-serif;
+  }
+  .page { width: 188mm; margin: 10mm auto; background: #fff; }
+  @media screen { .page { padding: 11mm 12mm; width: 210mm; box-shadow: 0 2px 16px rgba(15,23,42,.12); } }
+  @media print { body { background: #fff; } .page { margin: 0; } .noprint { display: none; } }
+
+  header { border-bottom: 2.5pt solid #2563eb; padding-bottom: 3mm; margin-bottom: 3.5mm; }
+  .eyebrow { font-size: 8pt; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #2563eb; margin: 0; }
+  h1 { font-size: 15pt; line-height: 1.15; margin: 1mm 0 1mm; color: #0f172a; }
+  .meta { margin: 0; color: #475569; font-size: 8.6pt; }
+
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2.6mm 5mm; }
+  .full { grid-column: 1 / -1; }
+  section { break-inside: avoid; }
+  h2 { font-size: 10.5pt; margin: 0 0 1.2mm; color: #0f172a; display: flex; align-items: baseline; gap: 2mm; }
+  h2 .n { font-size: 8.5pt; color: #fff; background: #2563eb; border-radius: 3pt; padding: .3mm 1.6mm; }
+  p { margin: 0 0 1.4mm; }
+  ul { margin: 0; padding-left: 4.2mm; }
+  li { margin-bottom: .5mm; }
+  b { color: #0f172a; }
+
+  .ba { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5mm; margin: 1.5mm 0; }
+  .ba div { border-radius: 4pt; padding: 1.8mm 2.4mm; font-size: 8.3pt; }
+  .before { background: #fef2f2; border-left: 2.5pt solid #dc2626; }
+  .after { background: #f0fdf4; border-left: 2.5pt solid #16a34a; }
+
+  .flow { display: flex; gap: 1.5mm; align-items: stretch; margin: 1.5mm 0 0; }
+  .flow div { flex: 1; background: #eff6ff; border-radius: 4pt; padding: 1.5mm 2mm; font-size: 8.3pt; }
+  .flow b { display: block; color: #1d4ed8; font-size: 8.5pt; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 8.3pt; }
+  td { padding: .9mm 1.6mm; vertical-align: top; border-top: .6pt solid #e2e8f0; }
+  td:first-child { font-weight: 700; color: #0f172a; width: 15%; white-space: nowrap; }
+
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+  .ok h3, .todo h3 { font-size: 9pt; margin: 0 0 1mm; }
+  .ok h3 { color: #15803d; } .todo h3 { color: #b45309; }
+  code { font: 8.2pt Menlo, Consolas, monospace; background: #f1f5f9; padding: 0 1mm; border-radius: 2pt; }
+  footer { margin-top: 3mm; padding-top: 2mm; border-top: .6pt solid #e2e8f0; font-size: 7.8pt; color: #64748b; }
+
+  .noprint { text-align: center; margin: 6mm 0 0; }
+  .noprint button { font: 600 11pt system-ui; padding: 3mm 6mm; border: 0; border-radius: 6pt; background: #2563eb; color: #fff; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="noprint"><button onclick="window.print()">Descargar PDF</button></div>
+<div class="page">
+  <header>
+    <p class="eyebrow">Eje 02 · Personas con discapacidad (Neurodivergencia / TDAH)</p>
+    <h1>Aprende Jugando: guías escolares convertidas en aventuras para estudiantes con TDAH</h1>
+    <p class="meta"><b>Equipo:</b> Barrier Breakers · <b>Universidad:</b> Diego Portales</p>
+  </header>
+
+  <div class="grid">
+    <section>
+      <h2><span class="n">01</span>Problema y usuario</h2>
+      <p><b>Usuario objetivo:</b> estudiantes de <b>1° a 4° básico (7 a 9 años)</b> con TDAH. En Chile se estima una prevalencia de entre 3,4 % y 10 % de la población escolar (hasta 20 % según estimaciones clínicas).</p>
+      <p><b>Facilitadores:</b> docentes de aula, educadores diferenciales (PIE) y apoderados.</p>
+      <p><b>Barrera:</b> en Matemática y Lenguaje, las guías extensas y estáticas producen sobrecarga cognitiva, frustración y abandono temprano. Los docentes tienen poco tiempo para adaptar material, y la prohibición de celulares en el aula exige una solución web para computador (sala de computación o casa).</p>
+    </section>
+
+    <section>
+      <h2><span class="n">02</span>Solución</h2>
+      <p>Una plataforma web en la que el docente sube una guía (PDF, DOCX o TXT) y la IA la convierte en un <b>mapa de aventura personalizado para cada alumno</b>, con lecciones breves y mini-juegos.</p>
+      <div class="ba">
+        <div class="before"><b>Antes:</b> una guía densa de texto, difícil de empezar y de terminar.</div>
+        <div class="after"><b>Ahora:</b> etapas con una historia, un compañero que explica, juegos cortos y recompensas inmediatas.</div>
+      </div>
+      <div class="flow">
+        <div><b>1. Perfil</b>Intereses y apoyos del alumno</div>
+        <div><b>2. Material</b>La IA lee la guía</div>
+        <div><b>3. Revisión</b>El docente edita y aprueba</div>
+        <div><b>4. Juego</b>El alumno avanza en el mapa</div>
+      </div>
+      <p style="margin-top:1.5mm">A diferencia de un chat de IA genérico, el niño nunca habla con la IA: solo ve contenido que su docente revisó, en un entorno sin distracciones.</p>
+    </section>
+
+    <section>
+      <h2><span class="n">03</span>Beneficio y métricas</h2>
+      <p>El estudiante trabaja en bloques de 2 a 5 minutos, con menos ansiedad y más autonomía. El docente ahorra horas de adaptación y ve en un panel cómo avanza cada alumno.</p>
+      <ul>
+        <li><b>Finalización:</b> % de niveles completados sobre los asignados.</li>
+        <li><b>Persistencia:</b> tiempo promedio por bloque completado y número de reintentos.</li>
+        <li><b>Aprendizaje:</b> mejor puntaje y errores promedio por nivel, con una alerta automática cuando un concepto «le está costando».</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2><span class="n">04</span>Accesibilidad</h2>
+      <p>Usamos las pautas WCAG como referencia, no como certificación:</p>
+      <ul>
+        <li><b>Micro-pasos:</b> una idea por pantalla, apoyada con emojis y números, para proteger la memoria de trabajo (WCAG 3.2 y 3.3).</li>
+        <li><b>Lectura en voz alta</b> en español de Chile (Web Speech API), con un botón para volver a escuchar.</li>
+        <li><b>Retroalimentación inmediata y positiva:</b> ante un error, «¡Casi! Inténtalo otra vez» y luego la explicación.</li>
+        <li><b>Apoyos por alumno:</b> sesiones cortas, menos estímulos visuales y letra extra grande.</li>
+      </ul>
+    </section>
+
+    <section class="full">
+      <h2><span class="n">05</span>Tecnología</h2>
+      <table>
+        <tr><td>Frontend y juegos</td><td>TypeScript, React 19, Vite, Tailwind CSS v4, React Router y TanStack Query. Cada juego corre en un <code>&lt;iframe sandbox="allow-scripts" srcdoc&gt;</code> sin acceso a internet (bloqueado con CSP) y se comunica con la app por <code>postMessage</code>. Si un juego generado no pasa la revisión, se usa una plantilla fija de respaldo.</td></tr>
+        <tr><td>Backend y datos</td><td>Monorepo pnpm desplegado en Railway. NestJS 11 y Prisma ORM sobre Supabase (PostgreSQL), con esquemas Zod compartidos entre front y back (<code>Adventure → Stage → Level</code>, <code>GameSpec</code>, <code>GameEvent</code>).</td></tr>
+        <tr><td>Uso de IA</td><td>SDK oficial de Anthropic con <b>Claude Opus 5.5</b>. El modelo lee el PDF directamente y entrega la aventura como JSON validado con Zod. Un revisor automático comprueba, por ejemplo, que cada respuesta correcta esté entre las alternativas; si encuentra errores, le pide la corrección al modelo. Los juegos se generan en HTML y se revisan antes de guardarlos.</td></tr>
+      </table>
+    </section>
+
+    <section>
+      <h2><span class="n">06</span>Viabilidad</h2>
+      <p><b>Recursos y costos:</b> funciona en los computadores que ya tienen colegios y hogares, sin hardware extra, sobre infraestructura web liviana. La IA se paga por uso y solo al procesar material nuevo; hay un tope diario de llamadas y caché de prompts.</p>
+      <p><b>Privacidad:</b> el alumno entra solo con un código personal de 6 caracteres, sin correo, RUT ni contraseña. El docente entra con un PIN. El perfil del alumno lo escribe el docente y no se pide ningún diagnóstico. Las claves API viven solo en el servidor y la demo usa datos ficticios.</p>
+    </section>
+
+    <section>
+      <h2><span class="n">07</span>Estado del prototipo</h2>
+      <div class="two">
+        <div class="ok">
+          <h3>✓ Funciona</h3>
+          <ul>
+            <li>Aventura personalizada generada con IA</li>
+            <li>Revisión y edición docente previa</li>
+            <li>Juegos aislados con puntaje, errores y tiempo</li>
+            <li>Lectura en voz alta y acceso por código</li>
+            <li>Panel de progreso con alertas</li>
+          </ul>
+        </div>
+        <div class="todo">
+          <h3>⏳ Pendiente</h3>
+          <ul>
+            <li>Registrar abandonos (retención real)</li>
+            <li>Gráfico de evolución en el tiempo</li>
+            <li>Todos los juegos con IA (hoy 3 por aventura)</li>
+            <li>Modo de alto contraste</li>
+            <li>Ampliar a 5° básico</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  
+</div>
+</body>
+</html>

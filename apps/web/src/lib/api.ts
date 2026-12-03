@@ -25,23 +25,9 @@ export interface StudentHome {
   progress: Progress[]
 }
 
-/** PIN del profesor guardado en este navegador; se envía en cada llamada de la vista profesor. */
-const PIN_KEY = 'aj.pin'
-export const teacherSession = {
-  get: (): string | null => { try { return localStorage.getItem(PIN_KEY) } catch { return null } },
-  set: (pin: string) => { try { localStorage.setItem(PIN_KEY, pin) } catch { /* modo privado */ } },
-  clear: () => {
-    try { localStorage.removeItem(PIN_KEY) } catch { /* modo privado */ }
-    window.dispatchEvent(new Event('teacher:logout'))
-  },
-}
-
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const pin = teacherSession.get()
   const headers: Record<string, string> = init?.body instanceof FormData ? {} : { 'Content-Type': 'application/json' }
-  if (pin) headers['x-teacher-pin'] = pin
   const res = await fetch(`/api${path}`, { ...init, headers })
-  if (res.status === 401 && pin && !path.startsWith('/teacher/login')) teacherSession.clear()
   if (!res.ok) {
     const msg = (await res.json().catch(() => null))?.message
     throw new Error(typeof msg === 'string' ? msg : `Error ${res.status}`)
@@ -52,7 +38,6 @@ const json = (method: string, body?: unknown): RequestInit => ({ method, body: b
 
 export const api = {
   // Profesor
-  teacherLogin: (pin: string) => request<{ ok: true }>('/teacher/login', json('POST', { pin })),
   listStudents: () => request<StudentCard[]>('/students'),
   getStudent: (id: string) => request<StudentDetail>(`/students/${id}`),
   createStudent: (body: StudentInput) => request<Student>('/students', json('POST', body)),
